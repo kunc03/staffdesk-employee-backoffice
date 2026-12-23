@@ -13,7 +13,6 @@ import { NotificationService } from '../../services/notification.service';
   standalone: true,
   imports: [RouterLink, EmployeeFormComponent],
   templateUrl: './edit-employee-page.component.html',
-  styleUrl: './edit-employee-page.component.scss',
 })
 export class EditEmployeePageComponent implements FormExitGuardTarget {
   private readonly route = inject(ActivatedRoute);

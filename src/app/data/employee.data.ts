@@ -1,4 +1,5 @@
 import { Employee, EmployeeStatus } from '../models/employee.model';
+import { formatIsoDateTime } from '../utils/format.utils';
 
 export const EMPLOYEE_GROUPS: readonly string[] = [
   'Engineering',
@@ -87,20 +88,6 @@ function createSeededRandom(seed: number): () => number {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 4294967296;
   };
-}
-
-function padTwo(value: number): string {
-  return value.toString().padStart(2, '0');
-}
-
-function formatIsoDateTime(
-  year: number,
-  month: number,
-  day: number,
-  hour: number,
-  minute: number,
-): string {
-  return `${year}-${padTwo(month)}-${padTwo(day)}T${padTwo(hour)}:${padTwo(minute)}`;
 }
 
 export function createMockEmployees(count = 120): Employee[] {

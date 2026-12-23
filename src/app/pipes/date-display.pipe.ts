@@ -1,19 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-
-const MONTHS_SHORT: readonly string[] = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+import { MONTHS_SHORT, padTwo } from '../utils/format.utils';
 
 /**
  * Formats ISO/datetime-local strings into a clean readable representation: "17 Aug 1995, 09:30".
@@ -33,7 +19,7 @@ export class DateDisplayPipe implements PipeTransform {
       return value;
     }
 
-    const day = parsed.getDate().toString().padStart(2, '0');
+    const day = padTwo(parsed.getDate());
     const month = MONTHS_SHORT[parsed.getMonth()];
     const year = parsed.getFullYear();
 
@@ -41,8 +27,8 @@ export class DateDisplayPipe implements PipeTransform {
       return `${day} ${month} ${year}`;
     }
 
-    const hours = parsed.getHours().toString().padStart(2, '0');
-    const minutes = parsed.getMinutes().toString().padStart(2, '0');
+    const hours = padTwo(parsed.getHours());
+    const minutes = padTwo(parsed.getMinutes());
     return `${day} ${month} ${year}, ${hours}:${minutes}`;
   }
 }

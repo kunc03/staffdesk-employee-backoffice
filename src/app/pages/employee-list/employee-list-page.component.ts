@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { SearchableSelectComponent } from '../../components/searchable-select/searchable-select.component';
@@ -6,6 +7,7 @@ import { DateDisplayPipe } from '../../pipes/date-display.pipe';
 import { RupiahPipe } from '../../pipes/rupiah.pipe';
 import { EmployeeService } from '../../services/employee.service';
 import { NotificationService } from '../../services/notification.service';
+import { toStatusBadgeClass } from '../../utils/format.utils';
 
 const ALL_GROUPS_LABEL = 'All Groups';
 const ALL_STATUSES_LABEL = 'All Statuses';
@@ -13,7 +15,7 @@ const ALL_STATUSES_LABEL = 'All Statuses';
 @Component({
   selector: 'app-employee-list-page',
   standalone: true,
-  imports: [RouterLink, SearchableSelectComponent, RupiahPipe, DateDisplayPipe],
+  imports: [NgTemplateOutlet, RouterLink, SearchableSelectComponent, RupiahPipe, DateDisplayPipe],
   templateUrl: './employee-list-page.component.html',
   styleUrl: './employee-list-page.component.scss',
 })
@@ -165,7 +167,5 @@ export class EmployeeListPageComponent {
     this.notificationService.showDelete(fullName, employee.username);
   }
 
-  statusClass(status: string): string {
-    return `status-${status.toLowerCase().replace(/\s+/g, '-')}`;
-  }
+  statusClass = toStatusBadgeClass;
 }

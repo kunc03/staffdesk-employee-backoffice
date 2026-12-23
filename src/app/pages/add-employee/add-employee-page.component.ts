@@ -11,7 +11,6 @@ import { NotificationService } from '../../services/notification.service';
   standalone: true,
   imports: [EmployeeFormComponent],
   templateUrl: './add-employee-page.component.html',
-  styleUrl: './add-employee-page.component.scss',
 })
 export class AddEmployeePageComponent implements FormExitGuardTarget {
   private readonly employeeService = inject(EmployeeService);

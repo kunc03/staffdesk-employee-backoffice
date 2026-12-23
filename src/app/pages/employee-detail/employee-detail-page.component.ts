@@ -5,6 +5,7 @@ import { map } from 'rxjs';
 import { DateDisplayPipe } from '../../pipes/date-display.pipe';
 import { RupiahPipe } from '../../pipes/rupiah.pipe';
 import { EmployeeService } from '../../services/employee.service';
+import { toStatusBadgeClass } from '../../utils/format.utils';
 
 @Component({
   selector: 'app-employee-detail-page',
@@ -28,9 +29,7 @@ export class EmployeeDetailPageComponent {
     return username ? this.employeeService.getEmployeeByUsername(username) : undefined;
   });
 
-  statusClass(status: string): string {
-    return `status-${status.toLowerCase().replace(/\s+/g, '-')}`;
-  }
+  statusClass = toStatusBadgeClass;
 
   goBackToList(): void {
     void this.router.navigate(['/employees']);

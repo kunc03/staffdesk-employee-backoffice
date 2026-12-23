@@ -3,7 +3,6 @@ import {
   ElementRef,
   HostListener,
   OnDestroy,
-  computed,
   effect,
   inject,
   input,
@@ -22,6 +21,7 @@ import {
 import { Employee } from '../../models/employee.model';
 import { RupiahPipe } from '../../pipes/rupiah.pipe';
 import { EmployeeService } from '../../services/employee.service';
+import { formatLocalDateTime, normalizeDateTimeLocal } from '../../utils/format.utils';
 import { DatetimePickerComponent } from '../datetime-picker/datetime-picker.component';
 import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 
@@ -69,31 +69,6 @@ function numericSalaryValidator(): ValidatorFn {
   };
 }
 
-function formatNowForDateTimeLocal(): string {
-  const now = new Date();
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(
-    now.getHours(),
-  )}:${pad(now.getMinutes())}`;
-}
-
-function normalizeDateTimeLocal(value: string): string {
-  if (!value) {
-    return '';
-  }
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
-    return value.slice(0, 16);
-  }
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(
-    parsed.getHours(),
-  )}:${pad(parsed.getMinutes())}`;
-}
-
 @Component({
   selector: 'app-employee-form',
   standalone: true,
@@ -114,7 +89,7 @@ export class EmployeeFormComponent implements OnDestroy {
 
   readonly groups = this.employeeService.groups;
   readonly statuses = this.employeeService.statuses;
-  readonly maxDateTimeLocal = signal(formatNowForDateTimeLocal());
+  readonly maxDateTimeLocal = signal(formatLocalDateTime(new Date()));
   readonly submitAttempted = signal(false);
   readonly discardConfirmOpen = signal(false);
 
@@ -153,15 +128,6 @@ export class EmployeeFormComponent implements OnDestroy {
     status: ['', [Validators.required]],
     group: ['', [Validators.required]],
     description: ['', [Validators.required]],
-  });
-
-  readonly salaryPreview = computed(() => {
-    const raw = this.employeeForm.controls.basicSalary.value;
-    if (!raw) {
-      return null;
-    }
-    const num = Number(raw);
-    return Number.isFinite(num) && num > 0 ? num : null;
   });
 
   constructor() {
@@ -255,7 +221,7 @@ export class EmployeeFormComponent implements OnDestroy {
 
   onSubmit(): void {
     this.submitAttempted.set(true);
-    this.maxDateTimeLocal.set(formatNowForDateTimeLocal());
+    this.maxDateTimeLocal.set(formatLocalDateTime(new Date()));
     this.employeeForm.controls.birthDate.updateValueAndValidity();
 
     if (this.employeeForm.invalid) {

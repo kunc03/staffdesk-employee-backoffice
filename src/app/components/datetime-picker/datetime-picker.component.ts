@@ -10,6 +10,12 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  MONTHS_SHORT,
+  formatLocalDateTime,
+  padTwo,
+  parseLocalDateTime,
+} from '../../utils/format.utils';
 
 interface CalendarDay {
   date: Date;
@@ -42,45 +48,7 @@ const MONTH_NAMES: readonly string[] = [
   'December',
 ];
 
-const MONTH_SHORT: readonly string[] = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 const WEEKDAYS: readonly string[] = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-
-function padTwo(value: number): string {
-  return value.toString().padStart(2, '0');
-}
-
-function parseDateTime(value: string | null | undefined): Date | null {
-  if (!value) {
-    return null;
-  }
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value.trim());
-  if (match) {
-    const [, y, m, d, h, min] = match;
-    return new Date(Number(y), Number(m) - 1, Number(d), Number(h), Number(min));
-  }
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
-
-function toLocalDateTimeString(date: Date): string {
-  return `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}T${padTwo(
-    date.getHours(),
-  )}:${padTwo(date.getMinutes())}`;
-}
 
 @Component({
   selector: 'app-datetime-picker',
@@ -121,8 +89,8 @@ export class DatetimePickerComponent implements ControlValueAccessor {
     width: 300,
   });
 
-  readonly selectedDate = computed(() => parseDateTime(this.rawValue()));
-  readonly maxDateObj = computed(() => parseDateTime(this.maxDateTime()));
+  readonly selectedDate = computed(() => parseLocalDateTime(this.rawValue()));
+  readonly maxDateObj = computed(() => parseLocalDateTime(this.maxDateTime()));
 
   readonly yearOptions = computed(() => {
     const maxY = this.maxDateObj()?.getFullYear() ?? 2035;
@@ -139,7 +107,7 @@ export class DatetimePickerComponent implements ControlValueAccessor {
       return '';
     }
     const day = padTwo(sel.getDate());
-    const month = MONTH_SHORT[sel.getMonth()];
+    const month = MONTHS_SHORT[sel.getMonth()];
     const year = sel.getFullYear();
     return `${day} ${month} ${year}`;
   });
@@ -198,7 +166,7 @@ export class DatetimePickerComponent implements ControlValueAccessor {
   writeValue(value: string | null): void {
     const normalized = value ?? '';
     this.rawValue.set(normalized);
-    const parsed = parseDateTime(normalized);
+    const parsed = parseLocalDateTime(normalized);
     if (parsed) {
       this.viewYear.set(parsed.getFullYear());
       this.viewMonth.set(parsed.getMonth());
@@ -292,7 +260,7 @@ export class DatetimePickerComponent implements ControlValueAccessor {
 
     this.viewYear.set(nextDate.getFullYear());
     this.viewMonth.set(nextDate.getMonth());
-    this.commitValue(toLocalDateTimeString(nextDate));
+    this.commitValue(formatLocalDateTime(nextDate));
     this.closePopover();
   }
 
@@ -304,7 +272,7 @@ export class DatetimePickerComponent implements ControlValueAccessor {
       max && todayMidnight.getTime() > max.getTime() ? new Date(max.getTime()) : todayMidnight;
     this.viewYear.set(target.getFullYear());
     this.viewMonth.set(target.getMonth());
-    this.commitValue(toLocalDateTimeString(target));
+    this.commitValue(formatLocalDateTime(target));
     this.closePopover();
   }
 
