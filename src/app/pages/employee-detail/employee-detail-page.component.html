@@ -1,0 +1,92 @@
+<section class="page-container">
+  @if (employee(); as emp) {
+    <div class="card detail-card">
+      <div class="detail-header">
+        <div class="identity-block">
+          <div class="avatar-lg" aria-hidden="true">
+            {{ emp.firstName[0] }}{{ emp.lastName[0] }}
+          </div>
+          <div>
+            <h1>{{ emp.firstName }} {{ emp.lastName }}</h1>
+            <div class="identity-sub">
+              <span class="username-handle">@{{ emp.username }}</span>
+              <span class="status-badge" [class]="statusClass(emp.status)">
+                {{ emp.status }}
+              </span>
+              <span class="group-pill">{{ emp.group }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="salary-highlight">
+          <span class="salary-label">Basic Salary</span>
+          <span class="salary-value">{{ emp.basicSalary | rupiah }}</span>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <!-- Row 1: Username, First Name, Last Name -->
+        <div class="detail-item">
+          <span class="detail-label">Username</span>
+          <span class="detail-value">{{ emp.username }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">First Name</span>
+          <span class="detail-value">{{ emp.firstName }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Last Name</span>
+          <span class="detail-value">{{ emp.lastName }}</span>
+        </div>
+
+        <!-- Row 2: Email Address, Birth Date, Basic Salary -->
+        <div class="detail-item">
+          <span class="detail-label">Email Address</span>
+          <a class="detail-value detail-link" [href]="'mailto:' + emp.email">
+            {{ emp.email }}
+          </a>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Birth Date</span>
+          <span class="detail-value">{{ emp.birthDate | dateDisplay }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Basic Salary</span>
+          <span class="detail-value detail-salary-mono">{{ emp.basicSalary | rupiah }}</span>
+        </div>
+
+        <!-- Row 3: Status, Group, Description -->
+        <div class="detail-item">
+          <span class="detail-label">Status</span>
+          <span class="detail-value">
+            <span class="status-badge" [class]="statusClass(emp.status)">{{ emp.status }}</span>
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Group</span>
+          <span class="detail-value">{{ emp.group }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Description (Record Timestamp)</span>
+          <span class="detail-value">{{ emp.description | dateDisplay }}</span>
+        </div>
+      </div>
+
+      <div class="detail-footer">
+        <button type="button" class="btn btn-primary ok-btn" (click)="goBackToList()">OK</button>
+      </div>
+    </div>
+  } @else {
+    <div class="card not-found-card">
+      <h1>Employee Not Found</h1>
+      <p>The requested employee record could not be found.</p>
+      <button type="button" class="btn btn-primary ok-btn" (click)="goBackToList()">OK</button>
+    </div>
+  }
+</section>

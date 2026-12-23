@@ -1,0 +1,198 @@
+@if (submitAttempted() && employeeForm.invalid) {
+  <div class="validation-banner" role="alert">
+    Unable to save. Please fill in all mandatory fields and fix any highlighted validation errors.
+  </div>
+}
+
+<form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="card form-card" novalidate>
+  <p class="form-required-note"><span class="required-star">*</span> Required fields</p>
+
+  <div class="form-grid">
+    <!-- Row 1: Username, First Name, Last Name -->
+    <div class="form-field">
+      <label for="emp-username" class="form-label">
+        Username <span class="required-star">*</span>
+      </label>
+      <input
+        id="emp-username"
+        type="text"
+        class="form-control"
+        [class.is-invalid]="hasError('username')"
+        formControlName="username"
+        placeholder="e.g. budi.santoso"
+      />
+      @if (hasError('username')) {
+        <div class="field-error">{{ getErrorMessage('username') }}</div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="emp-firstName" class="form-label">
+        First Name <span class="required-star">*</span>
+      </label>
+      <input
+        id="emp-firstName"
+        type="text"
+        class="form-control"
+        [class.is-invalid]="hasError('firstName')"
+        formControlName="firstName"
+        placeholder="Enter first name"
+      />
+      @if (hasError('firstName')) {
+        <div class="field-error">{{ getErrorMessage('firstName') }}</div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="emp-lastName" class="form-label">
+        Last Name <span class="required-star">*</span>
+      </label>
+      <input
+        id="emp-lastName"
+        type="text"
+        class="form-control"
+        [class.is-invalid]="hasError('lastName')"
+        formControlName="lastName"
+        placeholder="Enter last name"
+      />
+      @if (hasError('lastName')) {
+        <div class="field-error">{{ getErrorMessage('lastName') }}</div>
+      }
+    </div>
+
+    <!-- Row 2: Email, Birth Date, Basic Salary -->
+    <div class="form-field">
+      <label for="emp-email" class="form-label"> Email <span class="required-star">*</span> </label>
+      <input
+        id="emp-email"
+        type="email"
+        class="form-control"
+        [class.is-invalid]="hasError('email')"
+        formControlName="email"
+        placeholder="e.g. budi.santoso@company.com"
+      />
+      @if (hasError('email')) {
+        <div class="field-error">{{ getErrorMessage('email') }}</div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="emp-birthDate" class="form-label">
+        Birth Date <span class="required-star">*</span>
+      </label>
+      <app-datetime-picker
+        inputId="emp-birthDate"
+        formControlName="birthDate"
+        [maxDateTime]="maxDateTimeLocal()"
+        [invalid]="hasError('birthDate')"
+        placeholder="Select birth date..."
+      />
+      @if (hasError('birthDate')) {
+        <div class="field-error">{{ getErrorMessage('birthDate') }}</div>
+      } @else {
+        <div class="field-hint">Birth date cannot exceed today.</div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="emp-basicSalary" class="form-label">
+        Basic Salary (IDR) <span class="required-star">*</span>
+      </label>
+      <input
+        id="emp-basicSalary"
+        type="number"
+        step="any"
+        min="1"
+        class="form-control"
+        [class.is-invalid]="hasError('basicSalary')"
+        formControlName="basicSalary"
+        placeholder="e.g. 12500000"
+      />
+      @if (hasError('basicSalary')) {
+        <div class="field-error">{{ getErrorMessage('basicSalary') }}</div>
+      } @else if (employeeForm.controls.basicSalary.value) {
+        <div class="field-hint">
+          Formatted preview:
+          <strong>{{ employeeForm.controls.basicSalary.value | rupiah }}</strong>
+        </div>
+      }
+    </div>
+
+    <!-- Row 3: Status, Group, Description -->
+    <div class="form-field">
+      <label for="emp-status" class="form-label">
+        Status <span class="required-star">*</span>
+      </label>
+      <app-searchable-select
+        inputId="emp-status"
+        formControlName="status"
+        [options]="statuses"
+        [searchable]="false"
+        [invalid]="hasError('status')"
+        placeholder="Select employee status..."
+      />
+      @if (hasError('status')) {
+        <div class="field-error">{{ getErrorMessage('status') }}</div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="emp-group" class="form-label"> Group <span class="required-star">*</span> </label>
+      <app-searchable-select
+        inputId="emp-group"
+        formControlName="group"
+        [options]="groups"
+        [invalid]="hasError('group')"
+        placeholder="Select a group..."
+        searchPlaceholder="Search group name..."
+      />
+      @if (hasError('group')) {
+        <div class="field-error">{{ getErrorMessage('group') }}</div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="emp-description" class="form-label">
+        Description (Record Date) <span class="required-star">*</span>
+      </label>
+      <app-datetime-picker
+        inputId="emp-description"
+        formControlName="description"
+        [invalid]="hasError('description')"
+        [alignRight]="true"
+        placeholder="Select record date..."
+      />
+      @if (hasError('description')) {
+        <div class="field-error">{{ getErrorMessage('description') }}</div>
+      } @else {
+        <div class="field-hint">Datetime attribute per the employee data schema.</div>
+      }
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-ghost cancel-btn" (click)="onCancel()">Cancel</button>
+    <button type="submit" class="btn btn-primary save-btn">{{ submitLabel() }}</button>
+  </div>
+</form>
+
+@if (discardConfirmOpen()) {
+  <div class="confirm-backdrop" role="presentation" (click)="keepEditing()">
+    <div
+      class="confirm-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="discard-dialog-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="discard-dialog-title">Discard unsaved changes?</h2>
+      <p>Any information you entered will be lost if you leave this page.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" (click)="keepEditing()">
+          Keep editing
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmDiscard()">Discard</button>
+      </div>
+    </div>
+  </div>
+}

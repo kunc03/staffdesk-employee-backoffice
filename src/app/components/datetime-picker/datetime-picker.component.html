@@ -1,0 +1,136 @@
+<div class="datetime-picker" [class.is-open]="isOpen()">
+  <button
+    #triggerBtn
+    type="button"
+    [id]="inputId()"
+    class="form-control control-trigger picker-trigger"
+    [class.is-invalid]="invalid()"
+    [class.is-placeholder]="!displayValue()"
+    [disabled]="isDisabled()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="dialog"
+    (click)="togglePopover()"
+  >
+    <span class="trigger-text">{{ displayValue() || placeholder() }}</span>
+    <span class="trigger-actions">
+      @if (displayValue() && !isDisabled()) {
+        <span
+          role="button"
+          tabindex="-1"
+          class="clear-trigger-btn"
+          title="Clear date"
+          aria-label="Clear date"
+          (click)="clearValue($event)"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            width="12"
+            height="12"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </span>
+      }
+      <svg
+        class="calendar-icon"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        width="17"
+        height="17"
+        aria-hidden="true"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </span>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="popover-surface picker-popover"
+      [style.top]="popoverPos().top !== null ? popoverPos().top + 'px' : 'auto'"
+      [style.bottom]="popoverPos().bottom !== null ? popoverPos().bottom + 'px' : 'auto'"
+      [style.left.px]="popoverPos().left"
+      [style.width.px]="popoverPos().width"
+      role="dialog"
+      aria-label="Choose date"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="calendar-pane">
+        <div class="calendar-header">
+          <button type="button" class="nav-btn" (click)="prevMonth()" aria-label="Previous month">
+            &lsaquo;
+          </button>
+
+          <div class="header-selects">
+            <select
+              class="header-select"
+              [value]="viewMonth()"
+              (change)="onMonthSelect($event)"
+              aria-label="Month"
+            >
+              @for (month of months; track month; let idx = $index) {
+                <option [value]="idx" [selected]="viewMonth() === idx">{{ month }}</option>
+              }
+            </select>
+
+            <select
+              class="header-select"
+              [value]="viewYear()"
+              (change)="onYearSelect($event)"
+              aria-label="Year"
+            >
+              @for (year of yearOptions(); track year) {
+                <option [value]="year" [selected]="viewYear() === year">{{ year }}</option>
+              }
+            </select>
+          </div>
+
+          <button
+            type="button"
+            class="nav-btn"
+            [disabled]="!canGoNextMonth()"
+            (click)="nextMonth()"
+            aria-label="Next month"
+          >
+            &rsaquo;
+          </button>
+        </div>
+
+        <div class="weekdays-row" aria-hidden="true">
+          @for (day of weekdays; track day) {
+            <span class="weekday-label">{{ day }}</span>
+          }
+        </div>
+
+        <div class="days-grid">
+          @for (day of calendarDays(); track day.date.getTime()) {
+            <button
+              type="button"
+              class="day-cell"
+              [class.is-outside]="!day.inCurrentMonth"
+              [class.is-today]="day.isToday"
+              [class.is-selected]="day.isSelected"
+              [disabled]="day.isDisabled"
+              (click)="selectDay(day)"
+            >
+              {{ day.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="picker-footer">
+        <button type="button" class="footer-link" (click)="selectToday()">Today</button>
+        <button type="button" class="footer-link footer-clear" (click)="clearValue()">Clear</button>
+      </div>
+    </div>
+  }
+</div>
