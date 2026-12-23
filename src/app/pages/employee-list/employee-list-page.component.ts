@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 import { SearchableSelectComponent } from '../../components/searchable-select/searchable-select.component';
 import { Employee, SortColumn } from '../../models/employee.model';
 import { DateDisplayPipe } from '../../pipes/date-display.pipe';
@@ -23,7 +24,14 @@ const ALL_STATUSES_LABEL = 'All Statuses';
 @Component({
   selector: 'app-employee-list-page',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, SearchableSelectComponent, RupiahPipe, DateDisplayPipe],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    SearchableSelectComponent,
+    ConfirmDialogComponent,
+    RupiahPipe,
+    DateDisplayPipe,
+  ],
   templateUrl: './employee-list-page.component.html',
   styleUrl: './employee-list-page.component.scss',
 })
@@ -39,6 +47,16 @@ export class EmployeeListPageComponent {
   readonly skeletonRows = [0, 1, 2, 3, 4, 5];
   readonly skeletonCards = [0, 1, 2, 3];
   readonly loading = signal(false);
+  readonly deleteTarget = signal<Employee | null>(null);
+  readonly deleting = signal(false);
+
+  readonly deleteConfirmMessage = computed(() => {
+    const emp = this.deleteTarget();
+    if (!emp) {
+      return '';
+    }
+    return `Are you sure you want to delete ${emp.firstName} ${emp.lastName} (@${emp.username})? This action cannot be undone.`;
+  });
 
   readonly groups = this.employeeService.groups;
   readonly statuses = this.employeeService.statuses;
@@ -188,8 +206,35 @@ export class EmployeeListPageComponent {
 
   onDeleteClick(event: Event, employee: Employee): void {
     event.stopPropagation();
-    const fullName = `${employee.firstName} ${employee.lastName}`;
-    this.notificationService.showDelete(fullName, employee.username);
+    if (this.deleting()) {
+      return;
+    }
+    this.deleteTarget.set(employee);
+  }
+
+  cancelDelete(): void {
+    if (this.deleting()) {
+      return;
+    }
+    this.deleteTarget.set(null);
+  }
+
+  confirmDelete(): void {
+    const target = this.deleteTarget();
+    if (!target || this.deleting()) {
+      return;
+    }
+
+    this.deleting.set(true);
+    scheduleSimulatedAction(this.latencyMs, this.destroyRef, () => {
+      const removed = this.employeeService.deleteEmployee(target.username);
+      this.deleting.set(false);
+      this.deleteTarget.set(null);
+      if (removed) {
+        const fullName = `${removed.firstName} ${removed.lastName}`;
+        this.notificationService.showDelete(fullName, removed.username);
+      }
+    });
   }
 
   statusClass = toStatusBadgeClass;

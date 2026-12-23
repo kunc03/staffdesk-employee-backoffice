@@ -505,6 +505,20 @@
       </div>
     }
   </div>
+
+  <app-confirm-dialog
+    [open]="deleteTarget() !== null"
+    title="Delete employee?"
+    [message]="deleteConfirmMessage()"
+    confirmLabel="Delete"
+    busyLabel="Deleting..."
+    cancelLabel="Cancel"
+    confirmVariant="danger"
+    [busy]="deleting()"
+    titleId="delete-dialog-title"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
 </section>
 
 <ng-template #rowActions let-employee let-compact="compact">

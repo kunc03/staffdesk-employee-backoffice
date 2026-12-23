@@ -82,7 +82,7 @@ Use either of the hardcoded credentials below on the **Login Page** (`/login`), 
    - **Row Action buttons (icon-only)**:
      - **View (eye icon)** navigates to the employee detail page (`/employees/:username`).
      - **Edit (pencil icon)** opens the Edit Employee Page (`/employees/:username/edit`).
-     - **Delete (trash icon)** triggers a **red** danger notification.
+     - **Delete (trash icon)** opens a confirmation dialog and, when confirmed, removes the record from the list (`localStorage`) with a **red** notification.
    - Responsive layout: structured table on desktop/tablet, compact 3-line cards with bottom navigation and header profile menu on mobile viewports.
 
 3. **Add Employee Page (`/employees/add`)**

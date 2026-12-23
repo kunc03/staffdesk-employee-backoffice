@@ -241,6 +241,18 @@ export class EmployeeService {
     return found;
   }
 
+  deleteEmployee(username: string): Employee | null {
+    const target = username.trim().toLowerCase();
+    const existing = this._employees().find((emp) => emp.username.toLowerCase() === target);
+    if (!existing) {
+      return null;
+    }
+
+    this._employees.update((list) => list.filter((emp) => emp.username.toLowerCase() !== target));
+    this.persistEmployees(this._employees());
+    return existing;
+  }
+
   private loadInitialEmployees(): Employee[] {
     const stored = this.readFromStorage();
     if (stored) {

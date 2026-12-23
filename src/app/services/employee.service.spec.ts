@@ -87,5 +87,10 @@ describe('EmployeeService', () => {
     const reloadedService = TestBed.inject(EmployeeService);
 
     expect(reloadedService.getEmployeeByUsername(target.username)?.firstName).toBe('PersistedName');
+
+    const removed = reloadedService.deleteEmployee(target.username);
+    expect(removed?.username).toBe(target.username);
+    expect(reloadedService.getEmployeeByUsername(target.username)).toBeUndefined();
+    expect(reloadedService.employees().length).toBe(119);
   });
 });

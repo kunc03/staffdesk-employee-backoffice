@@ -1,7 +1,6 @@
 import {
   Component,
   ElementRef,
-  HostListener,
   OnDestroy,
   effect,
   inject,
@@ -22,6 +21,7 @@ import { Employee } from '../../models/employee.model';
 import { RupiahPipe } from '../../pipes/rupiah.pipe';
 import { EmployeeService } from '../../services/employee.service';
 import { formatLocalDateTime, normalizeDateTimeLocal } from '../../utils/format.utils';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { DatetimePickerComponent } from '../datetime-picker/datetime-picker.component';
 import { SearchableSelectComponent } from '../searchable-select/searchable-select.component';
 
@@ -72,7 +72,13 @@ function numericSalaryValidator(): ValidatorFn {
 @Component({
   selector: 'app-employee-form',
   standalone: true,
-  imports: [ReactiveFormsModule, SearchableSelectComponent, DatetimePickerComponent, RupiahPipe],
+  imports: [
+    ReactiveFormsModule,
+    SearchableSelectComponent,
+    DatetimePickerComponent,
+    ConfirmDialogComponent,
+    RupiahPipe,
+  ],
   templateUrl: './employee-form.component.html',
   styleUrl: './employee-form.component.scss',
 })
@@ -310,12 +316,5 @@ export class EmployeeFormComponent implements OnDestroy {
 
   onCancel(): void {
     this.requestExit();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.discardConfirmOpen()) {
-      this.keepEditing();
-    }
   }
 }

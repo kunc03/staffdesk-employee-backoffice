@@ -30,13 +30,14 @@ describe('EmployeeListPageComponent', () => {
     notificationService.clear();
   });
 
-  it('navigates to edit page without toast on edit click and shows red toast on delete click', () => {
+  it('navigates to edit page without toast on edit click and opens confirm dialog before deleting', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigate');
     const fixture = TestBed.createComponent(EmployeeListPageComponent);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
+    const initialCount = employeeService.employees().length;
     const firstEmployee = employeeService.paginatedEmployees()[0];
     const editBtn = el.querySelector('.btn-edit') as HTMLButtonElement;
     const deleteBtn = el.querySelector('.btn-delete') as HTMLButtonElement;
@@ -46,6 +47,30 @@ describe('EmployeeListPageComponent', () => {
     expect(notificationService.notifications().length).toBe(0);
 
     deleteBtn.click();
+    fixture.detectChanges();
+
+    const dialogTitle = el.querySelector('#delete-dialog-title');
+    expect(dialogTitle?.textContent?.trim()).toBe('Delete employee?');
+    expect(employeeService.employees().length).toBe(initialCount);
+    expect(notificationService.notifications().length).toBe(0);
+
+    const cancelBtn = el.querySelector('.confirm-actions .btn-secondary') as HTMLButtonElement;
+    cancelBtn.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('#delete-dialog-title')).toBeNull();
+    expect(employeeService.employees().length).toBe(initialCount);
+
+    (el.querySelector('.btn-delete') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const confirmBtn = el.querySelector('.confirm-actions .btn-danger') as HTMLButtonElement;
+    confirmBtn.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('#delete-dialog-title')).toBeNull();
+    expect(employeeService.employees().length).toBe(initialCount - 1);
+    expect(employeeService.getEmployeeByUsername(firstEmployee.username)).toBeUndefined();
 
     const toasts = notificationService.notifications();
     expect(toasts.length).toBe(1);
@@ -228,6 +253,24 @@ describe('EmployeeListPageComponent', () => {
       expect(el.querySelector('[aria-label="Loading employee directory"]')).toBeNull();
       expect(el.querySelectorAll('tr.table-row').length).toBe(10);
       expect(el.querySelector('.pagination-bar')).toBeTruthy();
+
+      const target = delayedService.paginatedEmployees()[0];
+      (el.querySelector('.btn-delete') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      const confirmBtn = el.querySelector('.confirm-actions .btn-danger') as HTMLButtonElement;
+      confirmBtn.click();
+      fixture.detectChanges();
+
+      expect(confirmBtn.disabled).toBe(true);
+      expect(confirmBtn.textContent).toContain('Deleting...');
+      expect(delayedService.getEmployeeByUsername(target.username)).toBeTruthy();
+
+      vi.advanceTimersByTime(450);
+      fixture.detectChanges();
+
+      expect(delayedService.getEmployeeByUsername(target.username)).toBeUndefined();
+      expect(el.querySelector('#delete-dialog-title')).toBeNull();
     } finally {
       vi.useRealTimers();
     }

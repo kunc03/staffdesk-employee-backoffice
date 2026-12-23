@@ -29,11 +29,7 @@ export class NotificationService {
   }
 
   showDelete(employeeName: string, username: string): void {
-    this.show(
-      'delete',
-      'Delete Action Triggered',
-      `Dummy delete action for ${employeeName} (@${username}).`,
-    );
+    this.show('delete', 'Employee Deleted', `${employeeName} (@${username}) has been removed.`);
   }
 
   showSuccess(title: string, message: string): void {
