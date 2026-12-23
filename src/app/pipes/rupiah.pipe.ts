@@ -1,8 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-/**
- * Formats numeric amounts as "Rp. xx.xxx,xx" (dot thousands, comma decimals).
- */
 @Pipe({
   name: 'rupiah',
   standalone: true,

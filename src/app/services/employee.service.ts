@@ -28,12 +28,6 @@ export class EmployeeService {
   readonly employees = this._employees.asReadonly();
   readonly filters = this._filters.asReadonly();
 
-  /**
-   * Filters employees using AND semantics across all active search parameters:
-   * - Parameter 1: searchQuery (matches username, firstName, lastName, full name, or email)
-   * - Parameter 2: group (exact match when not 'ALL')
-   * - Parameter 3: status (exact match when not 'ALL')
-   */
   readonly filteredEmployees = computed(() => {
     const list = this._employees();
     const { searchQuery, group, status } = this._filters();
@@ -161,7 +155,6 @@ export class EmployeeService {
         if (state.sortDirection === 'asc') {
           nextDirection = 'desc';
         } else {
-          // Third click clears explicit sorting
           nextColumn = '';
           nextDirection = 'asc';
         }
@@ -269,7 +262,7 @@ export class EmployeeService {
     try {
       localStorage.setItem(EMPLOYEES_STORAGE_KEY, JSON.stringify(employees));
     } catch {
-      // Ignore storage quota or restricted context errors
+      return;
     }
   }
 }

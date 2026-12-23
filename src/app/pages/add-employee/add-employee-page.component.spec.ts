@@ -99,14 +99,12 @@ describe('AddEmployeePageComponent', () => {
     );
     expect(hostEl.querySelector('.cancel-btn')?.classList.contains('btn-ghost')).toBe(true);
 
-    // Untouched form exits directly without modal
     const backBtn = hostEl.querySelector('.back-icon-btn') as HTMLButtonElement;
     backBtn.click();
     fixture.detectChanges();
     expect(hostEl.querySelector('#discard-dialog-title')).toBeNull();
     expect(navigateSpy).toHaveBeenCalledWith(['/employees']);
 
-    // Modifying a field triggers discard confirmation on Cancel/Back
     navigateSpy.mockClear();
     const formComp = fixture.debugElement.query(By.directive(EmployeeFormComponent))
       .componentInstance as EmployeeFormComponent;
@@ -120,7 +118,6 @@ describe('AddEmployeePageComponent', () => {
     expect(dialogTitle?.textContent?.trim()).toBe('Discard unsaved changes?');
     expect(navigateSpy).not.toHaveBeenCalled();
 
-    // Keep editing closes modal and retains value
     const keepBtn = hostEl.querySelector('.confirm-actions .btn-secondary') as HTMLButtonElement;
     keepBtn.click();
     fixture.detectChanges();
@@ -128,7 +125,6 @@ describe('AddEmployeePageComponent', () => {
     expect(formComp.employeeForm.controls.firstName.value).toBe('Andi');
     expect(navigateSpy).not.toHaveBeenCalled();
 
-    // Confirming Discard navigates away
     backBtn.click();
     fixture.detectChanges();
     const discardBtn = hostEl.querySelector('.confirm-actions .btn-danger') as HTMLButtonElement;

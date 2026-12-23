@@ -58,7 +58,6 @@ describe('EmployeeService', () => {
       expect(emp.status).toBe(sample.status);
     }
 
-    // Mismatched group + keyword under AND rule returns empty when impossible combination
     service.setSearchQuery('___non_existent_query___');
     expect(service.filteredEmployees().length).toBe(0);
   });

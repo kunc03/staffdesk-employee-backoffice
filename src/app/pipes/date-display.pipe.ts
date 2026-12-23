@@ -1,9 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { MONTHS_SHORT, padTwo } from '../utils/format.utils';
 
-/**
- * Formats ISO/datetime-local strings into a clean readable representation: "17 Aug 1995, 09:30".
- */
 @Pipe({
   name: 'dateDisplay',
   standalone: true,

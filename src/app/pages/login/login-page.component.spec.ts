@@ -60,7 +60,6 @@ describe('LoginPageComponent', () => {
     const seededList = JSON.parse(seededRaw!) as { firstName: string }[];
     expect(seededList.length).toBe(120);
 
-    // Simulate modified data already saved in localStorage
     const customList = [{ ...seededList[0], firstName: 'CustomSavedName' }];
     localStorage.setItem(EMPLOYEES_STORAGE_KEY, JSON.stringify(customList));
 

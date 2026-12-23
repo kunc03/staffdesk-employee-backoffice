@@ -73,7 +73,7 @@ export class AuthService {
     try {
       sessionStorage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignore storage access errors in restricted environments
+      return;
     }
   }
 
@@ -81,7 +81,7 @@ export class AuthService {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
     } catch {
-      // Ignore storage access errors in restricted environments
+      return;
     }
   }
 

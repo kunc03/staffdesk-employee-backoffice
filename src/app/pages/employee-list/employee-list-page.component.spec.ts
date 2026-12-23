@@ -109,7 +109,6 @@ describe('EmployeeListPageComponent', () => {
     const pageSizeSelect = secondEl.querySelector('#page-size') as HTMLSelectElement;
     const badge = secondEl.querySelector('.filter-count-badge') as HTMLElement;
 
-    // 12 matching Engineering employees with pageSize=25 -> 1 page: keeps Rows per page on desktop, hides mobile pagination
     expect(groupTrigger.textContent).toContain(sample.group);
     expect(pageSizeSelect.value).toBe('25');
     expect(badge.textContent?.trim()).toBe('1');
@@ -119,7 +118,6 @@ describe('EmployeeListPageComponent', () => {
       true,
     );
 
-    // Narrow down to exact 1 employee (AND across keyword + group + status)
     employeeService.setSearchQuery(sample.username);
     employeeService.setStatusFilter(sample.status);
     secondFixture.detectChanges();
@@ -141,13 +139,11 @@ describe('EmployeeListPageComponent', () => {
     expect(mobileRow.querySelector('.mobile-salary')?.textContent).toContain('Rp.');
     expect(mobileRow.querySelectorAll('.action-buttons button').length).toBe(3);
 
-    // Inline Clear filters button resets active filters immediately even when drawer is collapsed
     inlineClearBtn.click();
     secondFixture.detectChanges();
     expect(secondEl.querySelector('.page-subtitle')?.textContent?.trim()).toBe('120 employees');
     expect(secondEl.querySelector('.subtitle-clear-btn')).toBeNull();
 
-    // Zero matches: show clean empty state with Clear filters button and hide pagination
     employeeService.setSearchQuery('no_such_employee_xyz_999');
     secondFixture.detectChanges();
 
@@ -190,7 +186,6 @@ describe('EmployeeListPageComponent', () => {
     ) as HTMLButtonElement;
     expect(prevBtn.disabled).toBe(true);
 
-    // Jump directly to page 3 via mobile page number button
     const numButtons = mobilePagination.querySelectorAll('.mobile-page-num');
     (numButtons[2] as HTMLButtonElement).click();
     fixture.detectChanges();

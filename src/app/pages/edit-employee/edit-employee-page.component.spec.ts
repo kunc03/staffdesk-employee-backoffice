@@ -51,11 +51,9 @@ describe('EditEmployeePageComponent', () => {
     expect(formComp.employeeForm.controls.firstName.value).toBe(target.firstName);
     expect(formComp.employeeForm.valid).toBe(true);
 
-    // Colliding with a different employee username is rejected
     formComp.employeeForm.controls.username.setValue(other.username);
     expect(formComp.employeeForm.controls.username.hasError('duplicateUsername')).toBe(true);
 
-    // Keeping original username while updating fields succeeds
     formComp.employeeForm.patchValue({
       username: target.username,
       firstName: 'UpdatedFirst',
@@ -98,14 +96,12 @@ describe('EditEmployeePageComponent', () => {
     const formComp = fixture.debugElement.query(By.directive(EmployeeFormComponent))
       .componentInstance as EmployeeFormComponent;
 
-    // Unchanged Edit form leaves immediately without modal
     const backBtn = hostEl.querySelector('.back-icon-btn') as HTMLButtonElement;
     backBtn.click();
     fixture.detectChanges();
     expect(hostEl.querySelector('#discard-dialog-title')).toBeNull();
     expect(navigateSpy).toHaveBeenCalledWith(['/employees']);
 
-    // Changing a field prompts Discard unsaved changes?
     navigateSpy.mockClear();
     formComp.employeeForm.controls.firstName.setValue('ChangedName');
     const cancelBtn = hostEl.querySelector('.cancel-btn') as HTMLButtonElement;

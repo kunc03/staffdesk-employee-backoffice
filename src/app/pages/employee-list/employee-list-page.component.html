@@ -32,7 +32,6 @@
     </a>
   </div>
 
-  <!-- Search & Filters (AND logic across parameters) -->
   <div class="card filter-card">
     <div class="toolbar-row">
       <div class="search-input-wrap toolbar-search">
@@ -144,7 +143,6 @@
     }
   </div>
 
-  <!-- Data Table (Desktop & Tablet) -->
   <div #listTop class="card table-card">
     @if (employees().length > 0) {
       <div class="table-responsive desktop-table">
@@ -248,7 +246,6 @@
         </table>
       </div>
 
-      <!-- Mobile Compact List View -->
       <div class="mobile-cards">
         @if (totalFiltered() > 1) {
           <div class="mobile-sort-bar">
@@ -307,10 +304,8 @@
       </div>
     }
 
-    <!-- Pagination Bar -->
     @if (totalPages() > 1 || totalFiltered() > 10) {
       <div class="pagination-bar" [class.is-desktop-only]="totalPages() <= 1">
-        <!-- Desktop / Tablet Pagination -->
         <div class="desktop-pagination">
           <div class="page-size-control">
             <label for="page-size">Rows per page:</label>
@@ -387,7 +382,6 @@
           }
         </div>
 
-        <!-- Mobile Pagination -->
         @if (totalPages() > 1) {
           <div class="mobile-pagination">
             <div class="mobile-page-nav">

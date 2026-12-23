@@ -79,9 +79,6 @@ const EMAIL_DOMAINS: readonly string[] = [
   'enterprise.io',
 ];
 
-/**
- * Deterministic PRNG so generated mock data remains consistent across reloads and tests.
- */
 function createSeededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -111,19 +108,17 @@ export function createMockEmployees(count = 120): Employee[] {
     const domain = EMAIL_DOMAINS[i % EMAIL_DOMAINS.length];
     const email = `${username}@${domain}`;
 
-    const birthYear = 1978 + Math.floor(random() * 25); // 1978..2002
+    const birthYear = 1978 + Math.floor(random() * 25);
     const birthMonth = 1 + Math.floor(random() * 12);
     const birthDay = 1 + Math.floor(random() * 28);
     const birthHour = Math.floor(random() * 24);
     const birthMinute = Math.floor(random() * 12) * 5;
     const birthDate = formatIsoDateTime(birthYear, birthMonth, birthDay, birthHour, birthMinute);
 
-    // Salary in IDR between 6,500,000.00 and 38,500,000.00 with occasional .50 cents
     const salaryBase = 6_500_000 + Math.floor(random() * 64) * 500_000;
     const cents = i % 5 === 0 ? 0.5 : 0;
     const basicSalary = salaryBase + cents;
 
-    // Weight Active higher while still covering all 5 statuses thoroughly
     const statusRoll = random();
     let status: EmployeeStatus;
     if (statusRoll < 0.55) {
@@ -140,7 +135,7 @@ export function createMockEmployees(count = 120): Employee[] {
 
     const group = EMPLOYEE_GROUPS[i % EMPLOYEE_GROUPS.length];
 
-    const descYear = 2023 + Math.floor(random() * 4); // 2023..2026
+    const descYear = 2023 + Math.floor(random() * 4);
     const descMonth = 1 + Math.floor(random() * 12);
     const descDay = 1 + Math.floor(random() * 28);
     const descHour = 8 + Math.floor(random() * 10);

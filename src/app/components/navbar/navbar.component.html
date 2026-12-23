@@ -23,7 +23,6 @@
       </nav>
     </div>
 
-    <!-- Desktop User & Logout -->
     <div class="topbar-right">
       @if (currentUser(); as user) {
         <div class="user-chip">
@@ -47,7 +46,6 @@
       </button>
     </div>
 
-    <!-- Mobile Profile Trigger -->
     @if (currentUser(); as user) {
       <button
         type="button"
@@ -79,7 +77,6 @@
     }
   </div>
 
-  <!-- Mobile Profile Popover -->
   @if (profileMenuOpen() && currentUser(); as user) {
     <div id="mobile-profile-popover" class="popover-surface profile-popover" role="menu">
       <div class="popover-user">
@@ -110,7 +107,6 @@
   }
 </header>
 
-<!-- Mobile Bottom Navigation -->
 @if (!hideBottomNav()) {
   <nav class="bottom-nav" aria-label="Mobile bottom navigation">
     <a

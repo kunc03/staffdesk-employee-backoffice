@@ -86,7 +86,6 @@ describe('SearchableSelectComponent', () => {
     const hostEl = fixture.nativeElement as HTMLElement;
     const trigger = hostEl.querySelector('.select-trigger') as HTMLButtonElement;
 
-    // 768 - 536 - 12 = 220px space below -> opens downward cleanly with clamped list height
     vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
       top: 494,
       bottom: 536,
