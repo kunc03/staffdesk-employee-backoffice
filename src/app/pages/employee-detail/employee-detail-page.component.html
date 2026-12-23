@@ -1,5 +1,26 @@
 <section class="page-container">
-  @if (employee(); as emp) {
+  @if (loading()) {
+    <div class="card detail-card" aria-busy="true" aria-label="Loading employee detail">
+      <div class="skeleton-detail-header">
+        <div class="skeleton-identity">
+          <span class="skeleton-box skeleton-circle" style="width: 60px; height: 60px"></span>
+          <div class="skeleton-stack">
+            <span class="skeleton-box" style="width: 180px; height: 22px"></span>
+            <span class="skeleton-box skeleton-pill" style="width: 220px; height: 18px"></span>
+          </div>
+        </div>
+        <span class="skeleton-box" style="width: 170px; height: 60px"></span>
+      </div>
+      <div class="skeleton-detail-grid">
+        @for (field of skeletonFields; track field) {
+          <div class="skeleton-field">
+            <span class="skeleton-box" style="width: 90px; height: 12px"></span>
+            <span class="skeleton-box" style="width: 72%; height: 18px"></span>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (employee(); as emp) {
     <div class="card detail-card">
       <div class="detail-header">
         <div class="identity-block">

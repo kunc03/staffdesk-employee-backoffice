@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { EmployeeFormComponent } from '../../components/employee-form/employee-form.component';
-import { EmployeeService } from '../../services/employee.service';
+import { EmployeeService, SIMULATED_LATENCY_MS } from '../../services/employee.service';
 import { AddEmployeePageComponent } from './add-employee-page.component';
 
 @Component({ template: '', standalone: true })
@@ -131,5 +131,58 @@ describe('AddEmployeePageComponent', () => {
     discardBtn.click();
     fixture.detectChanges();
     expect(navigateSpy).toHaveBeenCalledWith(['/employees']);
+  });
+
+  it('shows Saving loading state during simulated API latency before adding employee', async () => {
+    vi.useFakeTimers();
+    try {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [AddEmployeePageComponent],
+        providers: [
+          provideRouter([{ path: 'employees', component: DummyRouteComponent }]),
+          { provide: SIMULATED_LATENCY_MS, useValue: 400 },
+        ],
+      }).compileComponents();
+
+      const delayedService = TestBed.inject(EmployeeService);
+      const initialCount = delayedService.employees().length;
+      const router = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(router, 'navigate');
+
+      const fixture = TestBed.createComponent(AddEmployeePageComponent);
+      fixture.detectChanges();
+
+      const formComp = fixture.debugElement.query(By.directive(EmployeeFormComponent))
+        .componentInstance as EmployeeFormComponent;
+      formComp.employeeForm.setValue({
+        username: 'async.user',
+        firstName: 'Async',
+        lastName: 'User',
+        email: 'async.user@workhub.id',
+        birthDate: '1997-04-10T09:15',
+        basicSalary: '12000000',
+        status: 'Active',
+        group: 'Engineering',
+        description: '2026-12-23T11:00',
+      });
+
+      formComp.onSubmit();
+      fixture.detectChanges();
+
+      const saveBtn = fixture.nativeElement.querySelector('.save-btn') as HTMLButtonElement;
+      expect(saveBtn.disabled).toBe(true);
+      expect(saveBtn.textContent).toContain('Saving...');
+      expect(delayedService.employees().length).toBe(initialCount);
+
+      vi.advanceTimersByTime(400);
+      fixture.detectChanges();
+
+      expect(delayedService.employees().length).toBe(initialCount + 1);
+      expect(delayedService.consumeListRefreshPending()).toBe(true);
+      expect(navigateSpy).toHaveBeenCalledWith(['/employees']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

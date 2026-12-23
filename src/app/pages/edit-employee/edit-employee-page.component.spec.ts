@@ -5,7 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { of } from 'rxjs';
 import { EmployeeFormComponent } from '../../components/employee-form/employee-form.component';
 import { createMockEmployees } from '../../data/employee.data';
-import { EmployeeService } from '../../services/employee.service';
+import { EmployeeService, SIMULATED_LATENCY_MS } from '../../services/employee.service';
 import { NotificationService } from '../../services/notification.service';
 import { EditEmployeePageComponent } from './edit-employee-page.component';
 
@@ -117,5 +117,54 @@ describe('EditEmployeePageComponent', () => {
     discardBtn.click();
     fixture.detectChanges();
     expect(navigateSpy).toHaveBeenCalledWith(['/employees']);
+  });
+
+  it('displays skeleton loader when opening edit page and Saving spinner on save with latency', async () => {
+    vi.useFakeTimers();
+    try {
+      const target = createMockEmployees(1)[0];
+
+      await TestBed.configureTestingModule({
+        imports: [EditEmployeePageComponent],
+        providers: [
+          provideRouter([{ path: 'employees', component: DummyListComponent }]),
+          { provide: SIMULATED_LATENCY_MS, useValue: 400 },
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              paramMap: of(convertToParamMap({ username: target.username })),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(EditEmployeePageComponent);
+      fixture.detectChanges();
+
+      const hostEl = fixture.nativeElement as HTMLElement;
+      expect(hostEl.querySelector('[aria-label="Loading employee form"]')).toBeTruthy();
+
+      vi.advanceTimersByTime(380);
+      fixture.detectChanges();
+
+      expect(hostEl.querySelector('[aria-label="Loading employee form"]')).toBeNull();
+      const formComp = fixture.debugElement.query(By.directive(EmployeeFormComponent))
+        .componentInstance as EmployeeFormComponent;
+      formComp.employeeForm.patchValue({ firstName: 'AsyncEdited' });
+      formComp.onSubmit();
+      fixture.detectChanges();
+
+      const saveBtn = hostEl.querySelector('.save-btn') as HTMLButtonElement;
+      expect(saveBtn.disabled).toBe(true);
+      expect(saveBtn.textContent).toContain('Saving...');
+
+      vi.advanceTimersByTime(400);
+      fixture.detectChanges();
+
+      const service = TestBed.inject(EmployeeService);
+      expect(service.getEmployeeByUsername(target.username)?.firstName).toBe('AsyncEdited');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

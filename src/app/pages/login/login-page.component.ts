@@ -62,6 +62,7 @@ export class LoginPageComponent implements OnInit {
       return;
     }
 
+    this.employeeService.markListRefreshPending();
     this.notificationService.showSuccess('Welcome Back', `Signed in as ${username.trim()}.`);
     void this.router.navigate(['/employees']);
   }

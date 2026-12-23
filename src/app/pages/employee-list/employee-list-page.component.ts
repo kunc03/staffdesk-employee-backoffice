@@ -1,13 +1,21 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { SearchableSelectComponent } from '../../components/searchable-select/searchable-select.component';
 import { Employee, SortColumn } from '../../models/employee.model';
 import { DateDisplayPipe } from '../../pipes/date-display.pipe';
 import { RupiahPipe } from '../../pipes/rupiah.pipe';
-import { EmployeeService } from '../../services/employee.service';
+import { EmployeeService, SIMULATED_LATENCY_MS } from '../../services/employee.service';
 import { NotificationService } from '../../services/notification.service';
-import { toStatusBadgeClass } from '../../utils/format.utils';
+import { scheduleSimulatedAction, toStatusBadgeClass } from '../../utils/format.utils';
 
 const ALL_GROUPS_LABEL = 'All Groups';
 const ALL_STATUSES_LABEL = 'All Statuses';
@@ -23,8 +31,14 @@ export class EmployeeListPageComponent {
   private readonly employeeService = inject(EmployeeService);
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly latencyMs = inject(SIMULATED_LATENCY_MS);
 
   @ViewChild('listTop') private listTopRef?: ElementRef<HTMLElement>;
+
+  readonly skeletonRows = [0, 1, 2, 3, 4, 5];
+  readonly skeletonCards = [0, 1, 2, 3];
+  readonly loading = signal(false);
 
   readonly groups = this.employeeService.groups;
   readonly statuses = this.employeeService.statuses;
@@ -78,6 +92,17 @@ export class EmployeeListPageComponent {
   readonly mobileVisiblePages = computed(() =>
     this.buildPageWindow(this.currentPage(), this.totalPages(), 3),
   );
+
+  constructor() {
+    if (this.latencyMs > 0 && this.employeeService.consumeListRefreshPending()) {
+      this.loading.set(true);
+      scheduleSimulatedAction(this.latencyMs, this.destroyRef, () => {
+        this.loading.set(false);
+      });
+    } else {
+      this.employeeService.consumeListRefreshPending();
+    }
+  }
 
   private buildPageWindow(current: number, total: number, maxButtons: number): number[] {
     let start = Math.max(1, current - Math.floor(maxButtons / 2));

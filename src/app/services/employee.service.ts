@@ -1,8 +1,13 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, signal } from '@angular/core';
 import { EMPLOYEE_GROUPS, EMPLOYEE_STATUSES, createMockEmployees } from '../data/employee.data';
 import { Employee, EmployeeFilterState, SortColumn, SortDirection } from '../models/employee.model';
 
 export const EMPLOYEES_STORAGE_KEY = 'staffdesk_employees_v1';
+
+export const SIMULATED_LATENCY_MS = new InjectionToken<number>('SIMULATED_LATENCY_MS', {
+  providedIn: 'root',
+  factory: () => 0,
+});
 
 const INITIAL_FILTER_STATE: EmployeeFilterState = {
   searchQuery: '',
@@ -24,6 +29,7 @@ export class EmployeeService {
 
   private readonly _employees = signal<Employee[]>(this.loadInitialEmployees());
   private readonly _filters = signal<EmployeeFilterState>({ ...INITIAL_FILTER_STATE });
+  private readonly _pendingListRefresh = signal(false);
 
   readonly employees = this._employees.asReadonly();
   readonly filters = this._filters.asReadonly();
@@ -195,6 +201,18 @@ export class EmployeeService {
     if (!stored) {
       this.persistEmployees(this._employees());
     }
+  }
+
+  markListRefreshPending(): void {
+    this._pendingListRefresh.set(true);
+  }
+
+  consumeListRefreshPending(): boolean {
+    const pending = this._pendingListRefresh();
+    if (pending) {
+      this._pendingListRefresh.set(false);
+    }
+    return pending;
   }
 
   addEmployee(employee: Employee): void {

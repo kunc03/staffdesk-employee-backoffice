@@ -69,19 +69,23 @@ export class DatetimePickerComponent implements ControlValueAccessor {
   @ViewChild('triggerBtn') private triggerRef?: ElementRef<HTMLButtonElement>;
 
   readonly inputId = input<string>('datetime-picker');
-  readonly placeholder = input<string>('Select date...');
+  readonly placeholder = input<string>('Select date & time...');
   readonly invalid = input<boolean>(false);
   readonly maxDateTime = input<string>('');
   readonly alignRight = input<boolean>(false);
 
   readonly months = MONTH_NAMES;
   readonly weekdays = WEEKDAYS;
+  readonly hours: readonly string[] = Array.from({ length: 24 }, (_, i) => padTwo(i));
+  readonly minutes: readonly string[] = Array.from({ length: 60 }, (_, i) => padTwo(i));
 
   readonly isOpen = signal(false);
   readonly isDisabled = signal(false);
   readonly rawValue = signal('');
   readonly viewYear = signal(new Date().getFullYear());
   readonly viewMonth = signal(new Date().getMonth());
+  readonly draftHour = signal(new Date().getHours());
+  readonly draftMinute = signal(new Date().getMinutes());
   readonly popoverPos = signal<PopoverPosition>({
     top: 0,
     bottom: null,
@@ -109,7 +113,9 @@ export class DatetimePickerComponent implements ControlValueAccessor {
     const day = padTwo(sel.getDate());
     const month = MONTHS_SHORT[sel.getMonth()];
     const year = sel.getFullYear();
-    return `${day} ${month} ${year}`;
+    const hour = padTwo(sel.getHours());
+    const minute = padTwo(sel.getMinutes());
+    return `${day} ${month} ${year}, ${hour}:${minute}`;
   });
 
   readonly canGoNextMonth = computed(() => {
@@ -143,22 +149,45 @@ export class DatetimePickerComponent implements ControlValueAccessor {
         startDate.getMonth(),
         startDate.getDate() + i,
       );
-      const isSameDay = (a: Date, b: Date) =>
-        a.getFullYear() === b.getFullYear() &&
-        a.getMonth() === b.getMonth() &&
-        a.getDate() === b.getDate();
-
       days.push({
         date: cellDate,
         label: cellDate.getDate(),
         inCurrentMonth: cellDate.getMonth() === month,
-        isToday: isSameDay(cellDate, today),
-        isSelected: selected ? isSameDay(cellDate, selected) : false,
+        isToday: this.isSameCalendarDay(cellDate, today),
+        isSelected: selected ? this.isSameCalendarDay(cellDate, selected) : false,
         isDisabled: maxDayEnd ? cellDate.getTime() > maxDayEnd.getTime() : false,
       });
     }
     return days;
   });
+
+  isMonthDisabled(monthIdx: number): boolean {
+    const max = this.maxDateObj();
+    if (!max) {
+      return false;
+    }
+    const y = this.viewYear();
+    return y > max.getFullYear() || (y === max.getFullYear() && monthIdx > max.getMonth());
+  }
+
+  isHourDisabled(hour: number): boolean {
+    const max = this.maxDateObj();
+    const sel = this.selectedDate();
+    if (!max || !sel || !this.isSameCalendarDay(sel, max)) {
+      return false;
+    }
+    return hour > max.getHours();
+  }
+
+  isMinuteDisabled(minute: number): boolean {
+    const max = this.maxDateObj();
+    const sel = this.selectedDate();
+    if (!max || !sel || !this.isSameCalendarDay(sel, max)) {
+      return false;
+    }
+    const hour = this.draftHour();
+    return hour > max.getHours() || (hour === max.getHours() && minute > max.getMinutes());
+  }
 
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
@@ -170,6 +199,12 @@ export class DatetimePickerComponent implements ControlValueAccessor {
     if (parsed) {
       this.viewYear.set(parsed.getFullYear());
       this.viewMonth.set(parsed.getMonth());
+      this.draftHour.set(parsed.getHours());
+      this.draftMinute.set(parsed.getMinutes());
+    } else {
+      const base = this.clampToMax(new Date());
+      this.draftHour.set(base.getHours());
+      this.draftMinute.set(base.getMinutes());
     }
   }
 
@@ -194,9 +229,11 @@ export class DatetimePickerComponent implements ControlValueAccessor {
     }
 
     if (!this.isOpen()) {
-      const active = this.selectedDate() ?? this.maxDateObj() ?? new Date();
+      const active = this.selectedDate() ?? this.clampToMax(new Date());
       this.viewYear.set(active.getFullYear());
       this.viewMonth.set(active.getMonth());
+      this.draftHour.set(active.getHours());
+      this.draftMinute.set(active.getMinutes());
       this.updatePosition();
       this.isOpen.set(true);
     } else {
@@ -229,12 +266,39 @@ export class DatetimePickerComponent implements ControlValueAccessor {
 
   onMonthSelect(event: Event): void {
     const target = event.target as HTMLSelectElement;
-    this.viewMonth.set(Number(target.value));
+    const monthIdx = Number(target.value);
+    if (this.isMonthDisabled(monthIdx)) {
+      return;
+    }
+    this.viewMonth.set(monthIdx);
   }
 
   onYearSelect(event: Event): void {
     const target = event.target as HTMLSelectElement;
-    this.viewYear.set(Number(target.value));
+    const nextYear = Number(target.value);
+    this.viewYear.set(nextYear);
+    const max = this.maxDateObj();
+    if (max && nextYear === max.getFullYear() && this.viewMonth() > max.getMonth()) {
+      this.viewMonth.set(max.getMonth());
+    }
+  }
+
+  onHourSelect(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const nextHour = Number(target.value);
+    if (this.isHourDisabled(nextHour)) {
+      return;
+    }
+    this.applyTimeChange(nextHour, this.draftMinute());
+  }
+
+  onMinuteSelect(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const nextMinute = Number(target.value);
+    if (this.isMinuteDisabled(nextMinute)) {
+      return;
+    }
+    this.applyTimeChange(this.draftHour(), nextMinute);
   }
 
   selectDay(day: CalendarDay): void {
@@ -243,35 +307,30 @@ export class DatetimePickerComponent implements ControlValueAccessor {
     }
 
     const existing = this.selectedDate();
-    const hour = existing ? existing.getHours() : 0;
-    const minute = existing ? existing.getMinutes() : 0;
-    let nextDate = new Date(
+    const hour = existing ? existing.getHours() : this.draftHour();
+    const minute = existing ? existing.getMinutes() : this.draftMinute();
+    const rawDate = new Date(
       day.date.getFullYear(),
       day.date.getMonth(),
       day.date.getDate(),
       hour,
       minute,
     );
-
-    const max = this.maxDateObj();
-    if (max && nextDate.getTime() > max.getTime()) {
-      nextDate = new Date(max.getTime());
-    }
+    const nextDate = this.clampToMax(rawDate);
 
     this.viewYear.set(nextDate.getFullYear());
     this.viewMonth.set(nextDate.getMonth());
+    this.draftHour.set(nextDate.getHours());
+    this.draftMinute.set(nextDate.getMinutes());
     this.commitValue(formatLocalDateTime(nextDate));
-    this.closePopover();
   }
 
-  selectToday(): void {
-    const now = new Date();
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0);
-    const max = this.maxDateObj();
-    const target =
-      max && todayMidnight.getTime() > max.getTime() ? new Date(max.getTime()) : todayMidnight;
+  selectNow(): void {
+    const target = this.clampToMax(new Date());
     this.viewYear.set(target.getFullYear());
     this.viewMonth.set(target.getMonth());
+    this.draftHour.set(target.getHours());
+    this.draftMinute.set(target.getMinutes());
     this.commitValue(formatLocalDateTime(target));
     this.closePopover();
   }
@@ -313,6 +372,33 @@ export class DatetimePickerComponent implements ControlValueAccessor {
     this.closePopover();
   }
 
+  private applyTimeChange(hour: number, minute: number): void {
+    const base = this.selectedDate() ?? this.clampToMax(new Date());
+    const candidate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hour, minute);
+    const clamped = this.clampToMax(candidate);
+    this.draftHour.set(clamped.getHours());
+    this.draftMinute.set(clamped.getMinutes());
+    this.viewYear.set(clamped.getFullYear());
+    this.viewMonth.set(clamped.getMonth());
+    this.commitValue(formatLocalDateTime(clamped));
+  }
+
+  private clampToMax(date: Date): Date {
+    const max = this.maxDateObj();
+    if (max && date.getTime() > max.getTime()) {
+      return new Date(max.getTime());
+    }
+    return date;
+  }
+
+  private isSameCalendarDay(a: Date, b: Date): boolean {
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
+    );
+  }
+
   private commitValue(next: string): void {
     this.rawValue.set(next);
     this.onChange(next);
@@ -328,7 +414,7 @@ export class DatetimePickerComponent implements ControlValueAccessor {
     const gap = 6;
     const isNarrow = window.innerWidth <= 420;
     const panelWidth = isNarrow ? Math.max(272, window.innerWidth - 24) : 300;
-    const estimatedHeight = 314;
+    const estimatedHeight = 376;
 
     const spaceBelow = window.innerHeight - rect.bottom - 12;
     const spaceAbove = rect.top - 72;

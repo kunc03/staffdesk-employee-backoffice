@@ -83,6 +83,7 @@ export class EmployeeFormComponent implements OnDestroy {
 
   readonly initialEmployee = input<Employee | null>(null);
   readonly submitLabel = input<string>('Save');
+  readonly submitting = input<boolean>(false);
 
   readonly formSubmit = output<Employee>();
   readonly formCancel = output<void>();
@@ -167,6 +168,10 @@ export class EmployeeFormComponent implements OnDestroy {
     this.employeeForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.skipExitConfirm = false;
     });
+
+    this.employeeForm.controls.birthDate.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.maxDateTimeLocal.set(formatLocalDateTime(new Date()));
+    });
   }
 
   ngOnDestroy(): void {
@@ -220,6 +225,10 @@ export class EmployeeFormComponent implements OnDestroy {
   }
 
   onSubmit(): void {
+    if (this.submitting()) {
+      return;
+    }
+
     this.submitAttempted.set(true);
     this.maxDateTimeLocal.set(formatLocalDateTime(new Date()));
     this.employeeForm.controls.birthDate.updateValueAndValidity();
@@ -259,6 +268,9 @@ export class EmployeeFormComponent implements OnDestroy {
   }
 
   requestExit(): void {
+    if (this.submitting()) {
+      return;
+    }
     if (!this.hasUnsavedChanges()) {
       this.formCancel.emit();
       return;

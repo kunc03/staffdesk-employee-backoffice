@@ -1,3 +1,5 @@
+import { DestroyRef } from '@angular/core';
+
 export const MONTHS_SHORT: readonly string[] = [
   'Jan',
   'Feb',
@@ -63,4 +65,17 @@ export function normalizeDateTimeLocal(value: string): string {
 
 export function toStatusBadgeClass(status: string): string {
   return `status-${status.toLowerCase().replace(/\s+/g, '-')}`;
+}
+
+export function scheduleSimulatedAction(
+  delayMs: number,
+  destroyRef: DestroyRef,
+  fn: () => void,
+): void {
+  if (delayMs <= 0) {
+    fn();
+    return;
+  }
+  const timerId = setTimeout(fn, delayMs);
+  destroyRef.onDestroy(() => clearTimeout(timerId));
 }

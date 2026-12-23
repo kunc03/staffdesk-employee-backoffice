@@ -4,7 +4,13 @@
   </div>
 }
 
-<form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="card form-card" novalidate>
+<form
+  [formGroup]="employeeForm"
+  (ngSubmit)="onSubmit()"
+  class="card form-card"
+  [class.is-submitting]="submitting()"
+  novalidate
+>
   <p class="form-required-note"><span class="required-star">*</span> Required fields</p>
 
   <div class="form-grid">
@@ -83,12 +89,12 @@
         formControlName="birthDate"
         [maxDateTime]="maxDateTimeLocal()"
         [invalid]="hasError('birthDate')"
-        placeholder="Select birth date..."
+        placeholder="Select birth date & time..."
       />
       @if (hasError('birthDate')) {
         <div class="field-error">{{ getErrorMessage('birthDate') }}</div>
       } @else {
-        <div class="field-hint">Birth date cannot exceed today.</div>
+        <div class="field-hint">Cannot exceed current date &amp; time.</div>
       }
     </div>
 
@@ -150,14 +156,14 @@
 
     <div class="form-field">
       <label for="emp-description" class="form-label">
-        Description (Record Date) <span class="required-star">*</span>
+        Description (Record Date &amp; Time) <span class="required-star">*</span>
       </label>
       <app-datetime-picker
         inputId="emp-description"
         formControlName="description"
         [invalid]="hasError('description')"
         [alignRight]="true"
-        placeholder="Select record date..."
+        placeholder="Select record date & time..."
       />
       @if (hasError('description')) {
         <div class="field-error">{{ getErrorMessage('description') }}</div>
@@ -168,8 +174,22 @@
   </div>
 
   <div class="form-actions">
-    <button type="button" class="btn btn-ghost cancel-btn" (click)="onCancel()">Cancel</button>
-    <button type="submit" class="btn btn-primary save-btn">{{ submitLabel() }}</button>
+    <button
+      type="button"
+      class="btn btn-ghost cancel-btn"
+      [disabled]="submitting()"
+      (click)="onCancel()"
+    >
+      Cancel
+    </button>
+    <button type="submit" class="btn btn-primary save-btn" [disabled]="submitting()">
+      @if (submitting()) {
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <span>Saving...</span>
+      } @else {
+        <span>{{ submitLabel() }}</span>
+      }
+    </button>
   </div>
 </form>
 

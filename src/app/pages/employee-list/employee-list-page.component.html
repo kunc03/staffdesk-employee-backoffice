@@ -144,7 +144,60 @@
   </div>
 
   <div #listTop class="card table-card">
-    @if (employees().length > 0) {
+    @if (loading()) {
+      <div aria-busy="true" aria-label="Loading employee directory">
+        <div class="skeleton-desktop-rows">
+          @for (row of skeletonRows; track row) {
+            <div class="skeleton-table-row">
+              <div class="skeleton-identity">
+                <span class="skeleton-box skeleton-circle" style="width: 34px; height: 34px"></span>
+                <div class="skeleton-stack">
+                  <span class="skeleton-box" style="width: 72%; height: 14px"></span>
+                  <span class="skeleton-box" style="width: 48%; height: 11px"></span>
+                </div>
+              </div>
+              <div class="skeleton-actions">
+                <span class="skeleton-box" style="width: 32px; height: 32px"></span>
+                <span class="skeleton-box" style="width: 32px; height: 32px"></span>
+                <span class="skeleton-box" style="width: 32px; height: 32px"></span>
+              </div>
+              <span class="skeleton-box" style="width: 82%; height: 14px"></span>
+              <span class="skeleton-box" style="width: 70%; height: 22px"></span>
+              <span class="skeleton-box" style="width: 76%; height: 14px"></span>
+              <span class="skeleton-box" style="width: 68%; height: 14px"></span>
+              <span class="skeleton-box skeleton-pill" style="width: 76px; height: 22px"></span>
+            </div>
+          }
+        </div>
+        <div class="skeleton-mobile-list">
+          @for (card of skeletonCards; track card) {
+            <div class="skeleton-mobile-card">
+              <div class="skeleton-mobile-head">
+                <div class="skeleton-identity" style="flex: 1">
+                  <span
+                    class="skeleton-box skeleton-circle"
+                    style="width: 34px; height: 34px"
+                  ></span>
+                  <span class="skeleton-box" style="width: 56%; height: 15px"></span>
+                </div>
+                <span class="skeleton-box skeleton-pill" style="width: 72px; height: 22px"></span>
+              </div>
+              <div class="skeleton-mobile-meta">
+                <span class="skeleton-box" style="width: 44%; height: 12px"></span>
+                <div class="skeleton-mobile-bottom">
+                  <span class="skeleton-box" style="width: 96px; height: 15px"></span>
+                  <div class="skeleton-actions">
+                    <span class="skeleton-box" style="width: 30px; height: 30px"></span>
+                    <span class="skeleton-box" style="width: 30px; height: 30px"></span>
+                    <span class="skeleton-box" style="width: 30px; height: 30px"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    } @else if (employees().length > 0) {
       <div class="table-responsive desktop-table">
         <table class="employee-table">
           <thead>
@@ -304,7 +357,7 @@
       </div>
     }
 
-    @if (totalPages() > 1 || totalFiltered() > 10) {
+    @if (!loading() && (totalPages() > 1 || totalFiltered() > 10)) {
       <div class="pagination-bar" [class.is-desktop-only]="totalPages() <= 1">
         <div class="desktop-pagination">
           <div class="page-size-control">

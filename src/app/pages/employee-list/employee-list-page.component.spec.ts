@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { EmployeeService } from '../../services/employee.service';
+import { EmployeeService, SIMULATED_LATENCY_MS } from '../../services/employee.service';
 import { NotificationService } from '../../services/notification.service';
 import { EmployeeListPageComponent } from './employee-list-page.component';
 
@@ -199,5 +199,37 @@ describe('EmployeeListPageComponent', () => {
       '21–30 of 120 employees · Page 3 of 12',
     );
     expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+  });
+
+  it('displays table and card skeletons when list refresh is pending with simulated latency', async () => {
+    vi.useFakeTimers();
+    try {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [EmployeeListPageComponent],
+        providers: [provideRouter([]), { provide: SIMULATED_LATENCY_MS, useValue: 450 }],
+      }).compileComponents();
+
+      const delayedService = TestBed.inject(EmployeeService);
+      delayedService.markListRefreshPending();
+
+      const fixture = TestBed.createComponent(EmployeeListPageComponent);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[aria-label="Loading employee directory"]')).toBeTruthy();
+      expect(el.querySelectorAll('.skeleton-table-row').length).toBe(6);
+      expect(el.querySelectorAll('.skeleton-mobile-card').length).toBe(4);
+      expect(el.querySelector('.pagination-bar')).toBeNull();
+
+      vi.advanceTimersByTime(450);
+      fixture.detectChanges();
+
+      expect(el.querySelector('[aria-label="Loading employee directory"]')).toBeNull();
+      expect(el.querySelectorAll('tr.table-row').length).toBe(10);
+      expect(el.querySelector('.pagination-bar')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
